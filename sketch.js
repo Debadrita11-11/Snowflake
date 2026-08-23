@@ -1,16 +1,22 @@
 // ==========================================
-// AUDIO SNOWFLAKE
+// AUDIO SNOWFLAKE VISUALIZER
+// ==========================================
 //
-// Fixed center
-// Fixed main skeleton
-// No rotation
-// No automatic movement
+// IMPORTANT:
 //
-// Sound grows:
-// - node branches
-// - secondary crystals
-// - flowers
-// - tiny petals
+// The center DOES NOT move.
+//
+// The six main arms DO NOT rotate.
+//
+// The base snowflake DOES NOT scale.
+//
+// Sound only causes:
+//
+// • node branches to grow
+// • crystal details to expand
+// • flowers to bloom
+// • tips to extend
+// • glow to become stronger
 //
 // ==========================================
 
@@ -30,33 +36,21 @@ function setup() {
   );
 
 
-  angleMode(
-    DEGREES
-  );
+  angleMode(DEGREES);
 
+  strokeCap(ROUND);
 
-  strokeCap(
-    ROUND
-  );
+  strokeJoin(ROUND);
 
-
-  strokeJoin(
-    ROUND
-  );
-
-
-  pixelDensity(
-    1
-  );
+  pixelDensity(1);
 
 
   createStars();
-
 }
 
 
 // ==========================================
-// STATIC UNIVERSE
+// CREATE STATIC STARS
 // ==========================================
 
 function createStars() {
@@ -64,51 +58,45 @@ function createStars() {
   stars = [];
 
 
-  randomSeed(
-    2468
-  );
+  randomSeed(92741);
 
 
-  let starCount =
+  let amount =
     floor(
       min(
-        190,
-        width * height / 6500
+        220,
+        width * height / 5500
       )
     );
 
 
   for (
     let i = 0;
-    i < starCount;
+    i < amount;
     i++
   ) {
 
     stars.push({
 
       x:
-        random(
-          width
-        ),
+        random(width),
 
       y:
-        random(
-          height
-        ),
+        random(height),
 
       size:
         random(
           0.35,
-          1.4
+          1.35
         ),
 
       alpha:
         random(
-          18,
-          85
+          15,
+          75
         ),
 
-      shade:
+      type:
         random()
 
     });
@@ -119,29 +107,36 @@ function createStars() {
 
 
 // ==========================================
-// DRAW LOOP
+// DRAW
 // ==========================================
 
 function draw() {
 
-  // Pure jet black
-  background(
-    0
-  );
+  // JET BLACK
+
+  background(0);
 
 
-  drawStars();
+  // Universe
 
+  drawUniverse();
+
+
+  // Analyze microphone
 
   analyzeAudio();
 
+
+  // ========================================
+  // SNOWFLAKE
+  // ========================================
 
   push();
 
 
   translate(
     width / 2,
-    height / 2 + 35
+    height / 2 + 40
   );
 
 
@@ -151,16 +146,15 @@ function draw() {
   pop();
 
 
-  updateMeter();
-
+  updateSoundMeter();
 }
 
 
 // ==========================================
-// STATIC STARS
+// UNIVERSE
 // ==========================================
 
-function drawStars() {
+function drawUniverse() {
 
   noStroke();
 
@@ -170,8 +164,7 @@ function drawStars() {
   ) {
 
     if (
-      star.shade <
-      0.72
+      star.type < 0.72
     ) {
 
       fill(
@@ -184,13 +177,12 @@ function drawStars() {
     }
 
     else if (
-      star.shade <
-      0.88
+      star.type < 0.9
     ) {
 
       fill(
-        185,
-        120,
+        190,
+        125,
         255,
         star.alpha
       );
@@ -201,8 +193,8 @@ function drawStars() {
 
       fill(
         255,
-        115,
-        215,
+        120,
+        220,
         star.alpha
       );
 
@@ -221,40 +213,46 @@ function drawStars() {
 
 
 // ==========================================
-// MAIN SNOWFLAKE
+// SNOWFLAKE
 // ==========================================
 
 function drawSnowflake() {
 
-  // Main arm length stays CONSTANT
+  /*
+     Constant base size.
 
-  const MAIN_ARM_LENGTH =
+     Sound does NOT change this.
+  */
+
+  let armLength =
     min(
-      250,
+      260,
       min(
         width,
         height
-      ) * 0.28
+      ) * 0.29
     );
 
 
+  // Six identical arms
+
   for (
-    let i = 0;
-    i < 6;
-    i++
+    let arm = 0;
+    arm < 6;
+    arm++
   ) {
 
     push();
 
 
     rotate(
-      i * 60
+      arm * 60
     );
 
 
-    drawArm(
-      MAIN_ARM_LENGTH,
-      i
+    drawMainArm(
+      armLength,
+      arm
     );
 
 
@@ -264,133 +262,139 @@ function drawSnowflake() {
 
 
   drawCenter();
-
 }
 
 
 // ==========================================
-// FIXED MAIN ARM
+// MAIN ARM
 // ==========================================
 
-function drawArm(
-  armLength,
-  armIndex
+function drawMainArm(
+  length,
+  armNumber
 ) {
 
-  // Thin soft outer glow
+  // ========================================
+  // PURPLE GLOW
+  // ========================================
 
   drawingContext.shadowBlur =
-    5;
+    4 +
+    volumeLevel * 7;
 
 
   drawingContext.shadowColor =
-    "rgba(210, 110, 255, 0.55)";
+    "rgba(205,100,255,0.65)";
 
 
   stroke(
-    205,
-    120,
+    190,
+    105,
     255,
-    130
+    135
   );
 
 
-  strokeWeight(
-    1.5
-  );
+  strokeWeight(1.35);
 
 
   line(
     0,
     0,
     0,
-    -armLength
+    -length
   );
 
 
-  // Delicate white core
+  // ========================================
+  // WHITE CRYSTAL CORE
+  // ========================================
 
   stroke(
-    250,
+    255,
     225,
     255,
-    230
+    215
   );
 
 
-  strokeWeight(
-    0.58
-  );
+  strokeWeight(0.48);
 
 
   line(
     0,
     0,
     0,
-    -armLength
+    -length
   );
 
 
-  // Fixed node positions
+  // ========================================
+  // FIXED NODE LOCATIONS
+  // ========================================
 
-  const nodeRatios = [
-    0.17,
-    0.31,
-    0.45,
-    0.59,
-    0.73
+  const nodes = [
+
+    0.16,
+    0.29,
+    0.42,
+    0.55,
+    0.68,
+    0.80
+
   ];
 
 
   for (
     let i = 0;
-    i < nodeRatios.length;
+    i < nodes.length;
     i++
   ) {
 
-    drawNode(
-      armLength *
-      nodeRatios[i],
+    drawReactiveNode(
+
+      length * nodes[i],
 
       i,
 
-      armIndex
+      armNumber
+
     );
 
   }
 
 
-  // Large flower ending
+  // ========================================
+  // LARGE END FLOWER
+  // ========================================
 
   push();
 
 
   translate(
     0,
-    -armLength
+    -length
   );
 
 
-  drawFlowerTip();
+  drawMainFlower();
 
 
   pop();
 
 
-  drawingContext.shadowBlur =
-    0;
-
+  drawingContext.shadowBlur = 0;
 }
 
 
 // ==========================================
-// AUDIO-REACTIVE NODE
+// REACTIVE NODE
 // ==========================================
 
-function drawNode(
+function drawReactiveNode(
   distance,
   nodeIndex,
-  armIndex
+  armNumber
 ) {
 
   push();
@@ -402,61 +406,74 @@ function drawNode(
   );
 
 
-  // ========================================
-  // RESTING NODE SIZE
-  // ========================================
+  /*
+     Small branch always exists.
+
+     Sound extends it.
+
+     This is why the base snowflake remains
+     visible even during silence.
+  */
 
   let baseLength =
-    22 +
-    nodeIndex *
-    5;
+    20 +
+    nodeIndex * 4.8;
 
 
-  // ========================================
-  // SOUND EXPANSION
-  //
-  // Main snowflake DOES NOT change size.
-  // Only these node branches expand.
-  // ========================================
+  /*
+     Mids create most of the branch expansion.
+  */
 
   let soundGrowth =
     midLevel *
     (
-      105 +
-      nodeIndex *
-      28
+      75 +
+      nodeIndex * 23
     );
 
 
-  let nodeLength =
+  /*
+     Bass contributes a smaller expansion.
+  */
+
+  soundGrowth +=
+    bassLevel *
+    (
+      20 +
+      nodeIndex * 6
+    );
+
+
+  let branchLength =
     baseLength +
     soundGrowth;
 
 
-  // Opens wider with sound
+  /*
+     Branches also open slightly wider.
+  */
 
   let branchAngle =
-    37 +
-    midLevel *
-    20;
+    36 +
+    midLevel * 14;
 
 
-  let pink =
+  // Alternating purple / pink
+
+  let usePink =
     (
       nodeIndex +
-      armIndex
+      armNumber
     ) % 2 === 0;
 
 
-  if (
-    pink
-  ) {
+  if (usePink) {
 
     stroke(
       255,
-      120,
+      125,
       220,
-      220
+      210
     );
 
   }
@@ -465,21 +482,19 @@ function drawNode(
 
     stroke(
       185,
-      115,
+      120,
       255,
-      220
+      215
     );
 
   }
 
 
-  strokeWeight(
-    0.52
-  );
+  strokeWeight(0.48);
 
 
   // ========================================
-  // LEFT
+  // LEFT BRANCH
   // ========================================
 
   push();
@@ -490,10 +505,14 @@ function drawNode(
   );
 
 
-  drawGrowingBranch(
-    nodeLength,
+  drawCrystalBranch(
+
+    branchLength,
+
     -1,
+
     nodeIndex
+
   );
 
 
@@ -501,7 +520,7 @@ function drawNode(
 
 
   // ========================================
-  // RIGHT
+  // RIGHT BRANCH
   // ========================================
 
   push();
@@ -512,10 +531,14 @@ function drawNode(
   );
 
 
-  drawGrowingBranch(
-    nodeLength,
+  drawCrystalBranch(
+
+    branchLength,
+
     1,
+
     nodeIndex
+
   );
 
 
@@ -523,17 +546,16 @@ function drawNode(
 
 
   // ========================================
-  // NODE JEWEL
+  // GLOWING NODE
   // ========================================
 
   drawingContext.shadowBlur =
-    5 +
-    volumeLevel *
-    12;
+    4 +
+    volumeLevel * 12;
 
 
   drawingContext.shadowColor =
-    "rgba(255, 130, 235, 0.8)";
+    "rgba(255,130,235,0.9)";
 
 
   noStroke();
@@ -541,64 +563,65 @@ function drawNode(
 
   fill(
     255,
-    220,
+    225,
     250,
-    210
+    220
   );
 
 
   circle(
+
     0,
+
     0,
-    2.1 +
-    volumeLevel *
-    2.6
+
+    1.8 +
+    volumeLevel * 2.5
+
   );
 
 
-  drawingContext.shadowBlur =
-    0;
+  drawingContext.shadowBlur = 0;
 
 
   pop();
-
 }
 
 
 // ==========================================
-// LARGE NODE BRANCH
+// CRYSTAL BRANCH
 // ==========================================
 
-function drawGrowingBranch(
-  branchLength,
+function drawCrystalBranch(
+  length,
   direction,
   nodeIndex
 ) {
 
-  // Main branch
+  // Main thin branch
 
   line(
     0,
     0,
     0,
-    -branchLength
+    -length
   );
 
 
-  // Sub-node positions
+  const detailPoints = [
 
-  const positions = [
-    0.23,
-    0.40,
-    0.57,
-    0.73,
-    0.86
+    0.22,
+    0.38,
+    0.54,
+    0.69,
+    0.82
+
   ];
 
 
   for (
     let i = 0;
-    i < positions.length;
+    i < detailPoints.length;
     i++
   ) {
 
@@ -606,59 +629,60 @@ function drawGrowingBranch(
 
 
     translate(
+
       0,
-      -branchLength *
-      positions[i]
+
+      -length *
+      detailPoints[i]
+
     );
 
 
-    // Resting tiny branch
+    /*
+       Tiny crystal leaves.
 
-    let baseDetail =
-      4 +
-      i *
-      1.4;
+       Treble causes these to grow.
+    */
+
+    let detailBase =
+      3.5 +
+      i * 1.2;
 
 
-    // Treble grows tiny crystal details
-
-    let soundDetail =
+    let detailGrowth =
       trebleLevel *
       (
-        30 +
-        nodeIndex *
-        7 +
-        i *
-        6
+        19 +
+        nodeIndex * 5 +
+        i * 4
       );
 
 
     let detailLength =
-      baseDetail +
-      soundDetail;
+      detailBase +
+      detailGrowth;
 
 
     rotate(
+
       direction *
       (
-        33 +
-        i *
-        5
+        32 +
+        i * 4
       )
+
     );
 
 
     stroke(
       255,
-      190,
+      180,
       240,
       205
     );
 
 
-    strokeWeight(
-      0.38
-    );
+    strokeWeight(0.34);
 
 
     line(
@@ -669,59 +693,57 @@ function drawGrowingBranch(
     );
 
 
-    // ======================================
-    // SECONDARY PETAL
-    // ======================================
+    /*
+       Secondary tiny crystal appears
+       naturally as treble increases.
+    */
 
     if (
-      trebleLevel >
-      0.03
+      trebleLevel > 0.05
     ) {
 
       push();
 
 
       translate(
+
         0,
-        -detailLength *
-        0.58
+
+        -detailLength * 0.62
+
       );
 
 
       rotate(
-        direction *
-        40
+        direction * 38
       );
 
 
-      let secondDetail =
-        4 +
-        trebleLevel *
-        (
-          18 +
-          nodeIndex *
-          4
-        );
-
-
       stroke(
-        205,
-        145,
+        195,
+        130,
         255,
         185
       );
 
 
-      strokeWeight(
-        0.32
-      );
+      strokeWeight(0.28);
+
+
+      let secondLength =
+        2 +
+        trebleLevel *
+        (
+          10 +
+          nodeIndex * 3
+        );
 
 
       line(
         0,
         0,
         0,
-        -secondDetail
+        -secondLength
       );
 
 
@@ -735,75 +757,72 @@ function drawGrowingBranch(
   }
 
 
-  // Flower at node end
+  // ========================================
+  // FLOWER AT EACH NODE BRANCH END
+  // ========================================
 
   push();
 
 
   translate(
     0,
-    -branchLength
+    -length
   );
 
 
-  drawMiniFlower(
+  drawSmallFlower(
     nodeIndex
   );
 
 
   pop();
-
 }
 
 
 // ==========================================
-// FLOWER ON NODE END
+// SMALL FLOWERS
 // ==========================================
 
-function drawMiniFlower(
+function drawSmallFlower(
   nodeIndex
 ) {
 
-  let basePetal =
-    5;
+  let restingPetal =
+    4.5;
 
 
   let bloom =
     trebleLevel *
     (
-      26 +
-      nodeIndex *
-      6
+      19 +
+      nodeIndex * 4
     );
 
 
-  let petalLength =
-    basePetal +
+  let petal =
+    restingPetal +
     bloom;
 
 
   drawingContext.shadowBlur =
-    4 +
-    volumeLevel *
-    10;
+    3 +
+    volumeLevel * 8;
 
 
   drawingContext.shadowColor =
-    "rgba(230, 100, 255, 0.7)";
+    "rgba(230,110,255,0.7)";
 
 
-  // center petal
+  strokeWeight(0.3);
+
+
+  // Center petal
 
   stroke(
-    250,
-    205,
     255,
-    215
-  );
-
-
-  strokeWeight(
-    0.34
+    215,
+    250,
+    220
   );
 
 
@@ -811,11 +830,11 @@ function drawMiniFlower(
     0,
     0,
     0,
-    -petalLength
+    -petal
   );
 
 
-  // four side petals
+  // Side petals
 
   for (
     let i = -2;
@@ -823,12 +842,8 @@ function drawMiniFlower(
     i++
   ) {
 
-    if (
-      i === 0
-    ) {
-
+    if (i === 0) {
       continue;
-
     }
 
 
@@ -836,17 +851,15 @@ function drawMiniFlower(
 
 
     rotate(
-      i *
-      20
+      i * 19
     );
 
 
-    let length =
-      petalLength *
+    let currentPetal =
+      petal *
       (
         1 -
-        abs(i) *
-        0.1
+        abs(i) * 0.08
       );
 
 
@@ -855,7 +868,7 @@ function drawMiniFlower(
     ) {
 
       stroke(
-        185,
+        190,
         120,
         255,
         205
@@ -868,7 +881,7 @@ function drawMiniFlower(
       stroke(
         255,
         125,
-        215,
+        220,
         205
       );
 
@@ -879,7 +892,7 @@ function drawMiniFlower(
       0,
       0,
       0,
-      -length
+      -currentPetal
     );
 
 
@@ -893,88 +906,86 @@ function drawMiniFlower(
 
   fill(
     255,
-    225,
-    250,
-    205
+    230,
+    255,
+    220
   );
 
 
   circle(
     0,
     0,
-    2
+    1.8
   );
 
 
-  drawingContext.shadowBlur =
-    0;
-
+  drawingContext.shadowBlur = 0;
 }
 
 
 // ==========================================
-// LARGE FLOWER AT MAIN ARM END
+// MAIN FLOWER TIP
 // ==========================================
 
-function drawFlowerTip() {
+function drawMainFlower() {
 
-  // Fixed flower always present
+  /*
+     Main flower exists permanently.
+  */
 
   let basePetal =
-    34;
+    29;
 
 
-  // Flower blooms more with sound
+  /*
+     Sound blooms the flower.
+  */
 
   let bloom =
-    midLevel *
-    35 +
-    trebleLevel *
-    42;
+    midLevel * 26 +
+    trebleLevel * 32;
 
 
-  let petalLength =
+  let petal =
     basePetal +
     bloom;
 
 
   drawingContext.shadowBlur =
-    8 +
-    volumeLevel *
-    15;
+    6 +
+    volumeLevel * 12;
 
 
   drawingContext.shadowColor =
-    "rgba(255, 95, 220, 0.8)";
+    "rgba(255,100,220,0.8)";
 
 
-  // Long center spike
+  // ========================================
+  // CENTER SPIKE
+  // ========================================
 
   stroke(
     255,
-    230,
+    225,
     250,
-    235
+    225
   );
 
 
-  strokeWeight(
-    0.42
-  );
+  strokeWeight(0.38);
 
 
   line(
     0,
     0,
     0,
-    -(
-      petalLength +
-      20
-    )
+    -(petal + 16)
   );
 
 
-  // Seven flower petals
+  // ========================================
+  // FLOWER FAN
+  // ========================================
 
   for (
     let i = -3;
@@ -986,17 +997,15 @@ function drawFlowerTip() {
 
 
     rotate(
-      i *
-      17
+      i * 16
     );
 
 
     let length =
-      petalLength *
+      petal *
       (
         1 -
-        abs(i) *
-        0.07
+        abs(i) * 0.065
       );
 
 
@@ -1008,7 +1017,7 @@ function drawFlowerTip() {
         185,
         115,
         255,
-        225
+        220
       );
 
     }
@@ -1017,17 +1026,15 @@ function drawFlowerTip() {
 
       stroke(
         255,
-        120,
-        215,
-        225
+        115,
+        220,
+        220
       );
 
     }
 
 
-    strokeWeight(
-      0.4
-    );
+    strokeWeight(0.36);
 
 
     line(
@@ -1038,7 +1045,7 @@ function drawFlowerTip() {
     );
 
 
-    // Fork left
+    // LEFT FORK
 
     push();
 
@@ -1049,9 +1056,7 @@ function drawFlowerTip() {
     );
 
 
-    rotate(
-      -28
-    );
+    rotate(-28);
 
 
     line(
@@ -1059,9 +1064,8 @@ function drawFlowerTip() {
       0,
       0,
       -(
-        9 +
-        trebleLevel *
-        18
+        7 +
+        trebleLevel * 13
       )
     );
 
@@ -1069,7 +1073,7 @@ function drawFlowerTip() {
     pop();
 
 
-    // Fork right
+    // RIGHT FORK
 
     push();
 
@@ -1080,9 +1084,7 @@ function drawFlowerTip() {
     );
 
 
-    rotate(
-      28
-    );
+    rotate(28);
 
 
     line(
@@ -1090,9 +1092,8 @@ function drawFlowerTip() {
       0,
       0,
       -(
-        9 +
-        trebleLevel *
-        18
+        7 +
+        trebleLevel * 13
       )
     );
 
@@ -1119,75 +1120,78 @@ function drawFlowerTip() {
   circle(
     0,
     0,
-    3
+    2.5
   );
 
 
-  drawingContext.shadowBlur =
-    0;
-
+  drawingContext.shadowBlur = 0;
 }
 
 
 // ==========================================
-// FIXED CENTER
+// FIXED CENTER CRYSTAL
 // ==========================================
 
 function drawCenter() {
 
-  // NEVER changes with sound
+  /*
+     IMPORTANT:
 
-  const outerRadius =
-    22;
+     These values never use volumeLevel,
+     bassLevel, midLevel or trebleLevel.
+
+     Therefore the center remains perfectly
+     still regardless of sound.
+  */
+
+  const outer =
+    21;
 
 
-  const innerRadius =
-    11;
+  const inner =
+    10;
 
 
-  drawingContext.shadowBlur =
-    7;
+  drawingContext.shadowBlur = 7;
 
 
   drawingContext.shadowColor =
-    "rgba(200, 105, 255, 0.65)";
+    "rgba(205,100,255,0.65)";
 
 
   noFill();
 
 
   stroke(
-    215,
-    155,
+    210,
+    145,
     255,
-    215
+    220
   );
 
 
-  strokeWeight(
-    0.5
-  );
+  strokeWeight(0.48);
 
 
   drawHexagon(
-    outerRadius
+    outer
   );
 
 
   stroke(
     255,
-    155,
+    145,
     225,
     215
   );
 
 
   drawHexagon(
-    innerRadius
+    inner
   );
 
 
-  // Inner geometry
+  // Internal crystal lines
 
   for (
     let i = 0;
@@ -1196,24 +1200,18 @@ function drawCenter() {
   ) {
 
     let angle =
-      i *
-      60 -
-      90;
+      i * 60 - 90;
 
 
     line(
 
-      cos(angle) *
-      innerRadius,
+      cos(angle) * inner,
 
-      sin(angle) *
-      innerRadius,
+      sin(angle) * inner,
 
-      cos(angle) *
-      outerRadius,
+      cos(angle) * outer,
 
-      sin(angle) *
-      outerRadius
+      sin(angle) * outer
 
     );
 
@@ -1226,21 +1224,19 @@ function drawCenter() {
   fill(
     255,
     235,
-    250,
-    230
+    255,
+    235
   );
 
 
   circle(
     0,
     0,
-    4
+    3.5
   );
 
 
-  drawingContext.shadowBlur =
-    0;
-
+  drawingContext.shadowBlur = 0;
 }
 
 
@@ -1262,53 +1258,48 @@ function drawHexagon(
   ) {
 
     let angle =
-      i *
-      60 -
-      90;
+      i * 60 - 90;
 
 
     vertex(
 
-      cos(angle) *
-      radius,
+      cos(angle) * radius,
 
-      sin(angle) *
-      radius
+      sin(angle) * radius
 
     );
 
   }
 
 
-  endShape(
-    CLOSE
-  );
-
+  endShape(CLOSE);
 }
 
 
 // ==========================================
-// AUDIO METER
+// SOUND METER
 // ==========================================
 
-function updateMeter() {
+function updateSoundMeter() {
 
-  const meter =
+  let meter =
     document.getElementById(
-      "meterFill"
+      "soundMeterFill"
     );
 
 
-  if (
-    meter
-  ) {
+  if (meter) {
+
+    let percentage =
+      constrain(
+        volumeLevel * 100,
+        0,
+        100
+      );
+
 
     meter.style.width =
-      (
-        volumeLevel *
-        100
-      ) +
-      "%";
+      percentage + "%";
 
   }
 
@@ -1319,7 +1310,7 @@ function updateMeter() {
 // SAVE SNOWFLAKE
 // ==========================================
 
-function saveSnowflake() {
+function saveSnowflakeImage() {
 
   saveCanvas(
     "audio-snowflake",
@@ -1335,21 +1326,19 @@ function saveSnowflake() {
 
 document.addEventListener(
   "DOMContentLoaded",
-  () => {
+  function () {
 
-    const saveButton =
+    let saveButton =
       document.getElementById(
         "saveButton"
       );
 
 
-    if (
-      saveButton
-    ) {
+    if (saveButton) {
 
       saveButton.addEventListener(
         "click",
-        saveSnowflake
+        saveSnowflakeImage
       );
 
     }
@@ -1359,7 +1348,7 @@ document.addEventListener(
 
 
 // ==========================================
-// RESPONSIVE RESIZE
+// RESIZE
 // ==========================================
 
 function windowResized() {
@@ -1371,5 +1360,4 @@ function windowResized() {
 
 
   createStars();
-
 }

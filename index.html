@@ -3,48 +3,37 @@
 
 <head>
   <meta charset="UTF-8">
-
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  >
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>Audio Snowflake</title>
 
-  <link
-    rel="stylesheet"
-    href="style.css"
-  >
+  <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-  <!-- ============================= -->
-  <!-- LANDING SCREEN -->
-  <!-- ============================= -->
+  <!-- ========================= -->
+  <!-- LANDING PAGE -->
+  <!-- ========================= -->
 
-  <div id="landing">
+  <div id="landingPage">
 
     <div class="landing-content">
 
-      <div class="small-star">
-        ✦
-      </div>
+      <div class="landing-symbol">✦</div>
 
-      <h1>
-        AUDIO SNOWFLAKE
-      </h1>
+      <h1>AUDIO SNOWFLAKE</h1>
 
-      <p>
+      <p class="landing-main-text">
         Every sound leaves a shape.
       </p>
 
-      <span>
+      <p class="landing-sub-text">
         Turn your voice into a living crystal.
-      </span>
+      </p>
 
       <button id="enterButton">
-        Enter Experience
+        ENTER EXPERIENCE
       </button>
 
     </div>
@@ -52,69 +41,54 @@
   </div>
 
 
-  <!-- ============================= -->
-  <!-- MAIN INTERFACE -->
-  <!-- ============================= -->
+  <!-- ========================= -->
+  <!-- MAIN APP UI -->
+  <!-- ========================= -->
 
-  <div
-    class="interface"
-    id="visualizerInterface"
-  >
+  <div id="appUI">
 
-    <h1>
-      AUDIO SNOWFLAKE
-    </h1>
+    <div class="top-panel">
 
-    <p>
-      Turn sound into symmetry
-    </p>
+      <h1>AUDIO SNOWFLAKE</h1>
 
-    <div class="button-row">
+      <p class="subtitle">
+        TURN SOUND INTO SYMMETRY
+      </p>
 
-      <button id="micButton">
-        Start Microphone
-      </button>
+      <div class="button-container">
 
-      <button id="saveButton">
-        Save Snowflake
-      </button>
+        <button id="micButton">
+          START MICROPHONE
+        </button>
 
-    </div>
+        <button id="saveButton">
+          SAVE SNOWFLAKE
+        </button>
 
-    <div class="meter">
-      <div id="meterFill"></div>
-    </div>
+      </div>
 
-    <div class="instructions">
 
-      <span>
-        Speak
-      </span>
+      <!-- SOUND LEVEL -->
 
-      <span>
-        •
-      </span>
+      <div class="sound-meter">
 
-      <span>
-        Listen
-      </span>
+        <div id="soundMeterFill"></div>
 
-      <span>
-        •
-      </span>
+      </div>
 
-      <span>
-        Watch it bloom
-      </span>
+
+      <p id="statusText">
+        MICROPHONE OFF
+      </p>
 
     </div>
 
   </div>
 
 
-  <!-- ============================= -->
-  <!-- LIBRARIES -->
-  <!-- ============================= -->
+  <!-- ========================= -->
+  <!-- P5 LIBRARIES -->
+  <!-- ========================= -->
 
   <script
     src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.1/p5.min.js">
@@ -125,45 +99,34 @@
   </script>
 
 
-  <!-- ============================= -->
-  <!-- PROJECT FILES -->
-  <!-- ============================= -->
+  <!-- OUR JAVASCRIPT -->
 
   <script src="audio.js"></script>
-
   <script src="sketch.js"></script>
 
 
-  <!-- ============================= -->
-  <!-- LANDING INTERACTION -->
-  <!-- ============================= -->
+  <!-- ========================= -->
+  <!-- PAGE BUTTONS -->
+  <!-- ========================= -->
 
   <script>
 
-    const landing =
-      document.getElementById(
-        "landing"
-      );
+    document.addEventListener("DOMContentLoaded", function () {
 
-    const enterButton =
-      document.getElementById(
-        "enterButton"
-      );
+      const landingPage =
+        document.getElementById("landingPage");
 
-    if (enterButton) {
+      const enterButton =
+        document.getElementById("enterButton");
 
-      enterButton.addEventListener(
-        "click",
-        () => {
 
-          landing.classList.add(
-            "hidden"
-          );
+      enterButton.addEventListener("click", function () {
 
-        }
-      );
+        landingPage.classList.add("hide");
 
-    }
+      });
+
+    });
 
   </script>
 

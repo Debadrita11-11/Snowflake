@@ -1,6 +1,6 @@
 /* ==========================================
-   GLOBAL
-   ========================================== */
+   RESET
+========================================== */
 
 * {
   margin: 0;
@@ -13,15 +13,13 @@ html,
 body {
   width: 100%;
   height: 100%;
-
   overflow: hidden;
 }
 
 
 body {
   background: #000000;
-
-  color: white;
+  color: #ffffff;
 
   font-family:
     Arial,
@@ -31,13 +29,17 @@ body {
 
 
 /* ==========================================
-   CANVAS
-   ========================================== */
+   P5 CANVAS
+========================================== */
 
 canvas {
-  position: fixed;
+  position: fixed !important;
 
-  inset: 0;
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: 100%;
 
   display: block;
 
@@ -46,361 +48,260 @@ canvas {
 
 
 /* ==========================================
-   MAIN INTERFACE
-   ========================================== */
+   MAIN APP
+========================================== */
 
-.interface {
+#appUI {
   position: fixed;
 
-  top: 24px;
-  left: 50%;
-
-  transform:
-    translateX(-50%);
-
-  z-index: 10;
+  top: 0;
+  left: 0;
 
   width: 100%;
 
-  text-align: center;
+  z-index: 20;
 
   pointer-events: none;
 }
 
 
-.interface h1 {
-  color: #ffffff;
+.top-panel {
+  width: 100%;
 
-  font-size: 24px;
+  padding-top: 28px;
+
+  text-align: center;
+}
+
+
+.top-panel h1 {
+  font-size: 27px;
 
   font-weight: 300;
 
-  letter-spacing: 8px;
+  letter-spacing: 10px;
 
-  text-transform: uppercase;
+  color: #ffffff;
 
   text-shadow:
-
-    0 0 8px
-    rgba(
-      255,
-      255,
-      255,
-      0.25
-    ),
-
-    0 0 20px
-    rgba(
-      205,
-      100,
-      255,
-      0.35
-    ),
-
-    0 0 35px
-    rgba(
-      255,
-      80,
-      210,
-      0.14
-    );
+    0 0 8px rgba(255,255,255,0.3),
+    0 0 20px rgba(220,100,255,0.3);
 }
 
 
-.interface p {
+.subtitle {
   margin-top: 8px;
-
-  color:
-    rgba(
-      245,
-      205,
-      255,
-      0.5
-    );
 
   font-size: 9px;
 
-  letter-spacing: 4px;
+  letter-spacing: 5px;
 
-  text-transform: uppercase;
-}
-
-
-/* ==========================================
-   BUTTON ROW
-   ========================================== */
-
-.button-row {
-  display: flex;
-
-  justify-content: center;
-
-  align-items: center;
-
-  gap: 12px;
-
-  margin-top: 17px;
-
-  pointer-events: auto;
+  color: rgba(255,205,255,0.48);
 }
 
 
 /* ==========================================
    BUTTONS
-   ========================================== */
+========================================== */
+
+.button-container {
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+
+  margin-top: 18px;
+
+  pointer-events: auto;
+}
+
 
 #micButton,
 #saveButton,
 #enterButton {
-  padding:
-    10px
-    23px;
 
   border:
+
     1px solid
-    rgba(
-      230,
-      155,
-      255,
-      0.4
-    );
+    rgba(225,130,255,0.55);
 
-  border-radius:
-    50px;
-
-  outline: none;
+  border-radius: 100px;
 
   background:
-    rgba(
-      20,
-      0,
-      25,
-      0.72
-    );
 
-  color:
-    #f7ddff;
+    rgba(32,5,38,0.78);
 
-  font-size:
-    9px;
+  color: #fbeaff;
 
-  font-weight:
-    500;
+  padding:
 
-  letter-spacing:
-    2px;
+    11px 25px;
 
-  text-transform:
-    uppercase;
+  font-size: 9px;
 
-  cursor:
-    pointer;
+  font-weight: 500;
+
+  letter-spacing: 2.4px;
+
+  cursor: pointer;
 
   transition:
-    background
-    0.25s ease,
 
-    border-color
-    0.25s ease,
-
-    box-shadow
-    0.25s ease;
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease;
 }
 
 
 #micButton:hover,
 #saveButton:hover,
 #enterButton:hover {
+
+  transform:
+    translateY(-1px);
+
   border-color:
-    rgba(
-      255,
-      140,
-      225,
-      0.8
-    );
+    rgba(255,150,230,0.9);
 
   background:
-    rgba(
-      55,
-      8,
-      65,
-      0.85
-    );
+    rgba(65,10,75,0.9);
 
   box-shadow:
 
     0 0 15px
-    rgba(
-      210,
-      90,
-      255,
-      0.28
-    ),
+    rgba(210,80,255,0.25),
 
-    0 0 28px
-    rgba(
-      255,
-      80,
-      210,
-      0.1
-    );
+    0 0 30px
+    rgba(255,80,210,0.12);
 }
 
 
 #micButton.active {
-  border-color:
-    rgba(
-      235,
-      165,
-      255,
-      0.65
-    );
 
-  color:
-    #ffffff;
+  border-color:
+    rgba(255,170,235,0.9);
 
   background:
-    rgba(
-      50,
-      5,
-      60,
-      0.8
-    );
+    rgba(65,8,75,0.88);
 
   box-shadow:
-    0 0 16px
-    rgba(
-      210,
-      95,
-      255,
-      0.2
-    );
-}
 
-
-#micButton:disabled {
-  cursor: default;
-
-  opacity: 0.78;
+    0 0 14px
+    rgba(210,100,255,0.4);
 }
 
 
 /* ==========================================
-   AUDIO METER
-   ========================================== */
+   SOUND METER
+========================================== */
 
-.meter {
-  width: 200px;
+.sound-meter {
 
+  width: 210px;
   height: 2px;
 
   margin:
-    14px
-    auto
-    0;
+
+    14px auto 0;
 
   overflow: hidden;
 
   border-radius: 20px;
 
   background:
-    rgba(
-      255,
-      255,
-      255,
-      0.07
-    );
+
+    rgba(255,255,255,0.08);
 }
 
 
-#meterFill {
-  width: 0%;
+#soundMeterFill {
 
+  width: 0%;
   height: 100%;
 
   border-radius: 20px;
 
   background:
+
     linear-gradient(
       90deg,
-      #9d4edd,
-      #c77dff,
-      #ff6fc8,
+      #8d4aff,
+      #cf75ff,
+      #ff70ca,
       #ffffff
     );
 
   box-shadow:
-    0 0 9px
-    rgba(
-      225,
-      100,
-      255,
-      0.8
-    );
+
+    0 0 10px
+    rgba(230,100,255,0.9);
+
+  transition:
+
+    width 0.04s linear;
 }
 
 
 /* ==========================================
-   INSTRUCTIONS
-   ========================================== */
+   STATUS
+========================================== */
 
-.instructions {
-  margin-top: 10px;
+#statusText {
 
-  display: flex;
+  margin-top: 9px;
 
-  justify-content: center;
+  font-size: 7px;
 
-  align-items: center;
-
-  gap: 8px;
+  letter-spacing: 2.5px;
 
   color:
-    rgba(
-      245,
-      215,
-      255,
-      0.36
-    );
 
-  font-size: 8px;
-
-  letter-spacing: 1.5px;
-
-  text-transform: uppercase;
+    rgba(255,220,255,0.34);
 }
 
 
 /* ==========================================
-   LANDING
-   ========================================== */
+   LANDING PAGE
+========================================== */
 
-#landing {
+#landingPage {
+
   position: fixed;
 
   inset: 0;
 
-  z-index: 100;
+  z-index: 1000;
 
   display: flex;
 
+  align-items: center;
   justify-content: center;
 
-  align-items: center;
-
   background:
-    #000000;
+
+    radial-gradient(
+      circle at center,
+      #100514 0%,
+      #030104 40%,
+      #000000 75%
+    );
+
+  opacity: 1;
+
+  visibility: visible;
 
   transition:
-    opacity
-    0.8s ease,
 
-    visibility
-    0.8s ease;
+    opacity 0.75s ease,
+    visibility 0.75s ease;
 }
 
 
-#landing.hidden {
+#landingPage.hide {
+
   opacity: 0;
 
   visibility: hidden;
@@ -410,208 +311,193 @@ canvas {
 
 
 .landing-content {
-  text-align: center;
 
-  color: white;
-
-  padding: 30px;
+  width: 90%;
 
   max-width: 800px;
+
+  text-align: center;
 }
 
 
-.small-star {
-  margin-bottom: 24px;
+.landing-symbol {
 
-  color:
-    #efc8ff;
+  margin-bottom: 28px;
 
-  font-size:
-    24px;
+  font-size: 27px;
+
+  color: #ffffff;
 
   text-shadow:
 
-    0 0 12px
-    rgba(
-      255,
-      255,
-      255,
-      0.35
-    ),
+    0 0 10px #ffffff,
 
-    0 0 28px
-    rgba(
-      210,
-      100,
-      255,
-      0.65
-    );
+    0 0 25px
+    rgba(210,90,255,0.8),
+
+    0 0 50px
+    rgba(255,70,210,0.5);
 }
 
 
 .landing-content h1 {
-  color: white;
 
-  font-size: 38px;
+  font-size: 42px;
 
   font-weight: 300;
 
-  letter-spacing: 12px;
+  letter-spacing: 14px;
 
-  text-transform: uppercase;
+  color: white;
 
   text-shadow:
 
-    0 0 12px
-    rgba(
-      255,
-      255,
-      255,
-      0.18
-    ),
+    0 0 10px
+    rgba(255,255,255,0.3),
 
-    0 0 25px
-    rgba(
-      215,
-      110,
-      255,
-      0.35
-    );
+    0 0 30px
+    rgba(210,100,255,0.35);
 }
 
 
-.landing-content p {
-  margin-top: 18px;
+.landing-main-text {
 
-  color:
-    #f0c8ff;
+  margin-top: 22px;
 
   font-size: 14px;
 
-  letter-spacing: 4px;
+  letter-spacing: 5px;
+
+  color:
+
+    rgba(245,210,255,0.75);
 }
 
 
-.landing-content span {
-  display: block;
+.landing-sub-text {
 
   margin-top: 12px;
 
+  font-size: 11px;
+
+  letter-spacing: 2px;
+
   color:
-    rgba(
-      255,
-      255,
-      255,
-      0.42
-    );
 
-  font-size: 12px;
-
-  letter-spacing: 1px;
+    rgba(255,255,255,0.4);
 }
 
 
 #enterButton {
-  margin-top: 32px;
+
+  margin-top: 34px;
+
+  padding:
+
+    12px 30px;
 }
 
 
 /* ==========================================
    MOBILE
-   ========================================== */
+========================================== */
 
-@media (
-  max-width: 600px
-) {
+@media (max-width: 650px) {
 
-  .interface {
-    top: 18px;
+  .top-panel {
+
+    padding-top: 20px;
   }
 
 
-  .interface h1 {
-    font-size: 18px;
+  .top-panel h1 {
 
-    letter-spacing: 5px;
+    font-size: 19px;
+
+    letter-spacing: 6px;
   }
 
 
-  .interface p {
-    font-size: 8px;
+  .subtitle {
 
-    letter-spacing: 2.5px;
-  }
+    margin-top: 7px;
 
-
-  .button-row {
-    flex-direction: column;
-
-    gap: 8px;
-
-    margin-top: 13px;
-  }
-
-
-  #micButton,
-  #saveButton {
-    padding:
-      9px
-      18px;
-
-    font-size: 8px;
-  }
-
-
-  .meter {
-    width: 165px;
-
-    margin-top: 11px;
-  }
-
-
-  .instructions {
     font-size: 7px;
-
-    gap: 6px;
-  }
-
-
-  .landing-content {
-    padding: 22px;
-  }
-
-
-  .landing-content h1 {
-    font-size: 24px;
-
-    letter-spacing: 7px;
-  }
-
-
-  .landing-content p {
-    margin-top: 15px;
-
-    font-size: 11px;
 
     letter-spacing: 3px;
   }
 
 
-  .landing-content span {
+  .button-container {
+
+    margin-top: 14px;
+
+    gap: 8px;
+  }
+
+
+  #micButton,
+  #saveButton {
+
+    padding:
+
+      9px 14px;
+
+    font-size: 7px;
+
+    letter-spacing: 1.5px;
+  }
+
+
+  .sound-meter {
+
+    width: 170px;
+
+    margin-top: 11px;
+  }
+
+
+  #statusText {
+
+    margin-top: 7px;
+
+    font-size: 6px;
+  }
+
+
+  .landing-content h1 {
+
+    font-size: 25px;
+
+    letter-spacing: 7px;
+
+    line-height: 1.4;
+  }
+
+
+  .landing-main-text {
+
     font-size: 10px;
+
+    letter-spacing: 3px;
+  }
+
+
+  .landing-sub-text {
+
+    font-size: 9px;
 
     line-height: 1.6;
   }
 
 
   #enterButton {
-    margin-top: 27px;
 
     padding:
-      11px
-      22px;
 
-    font-size: 9px;
+      11px 23px;
+
+    font-size: 8px;
   }
 
 }

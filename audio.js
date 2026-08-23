@@ -1,17 +1,17 @@
 // ==========================================
 // AUDIO SNOWFLAKE
-// MICROPHONE + FFT ANALYSIS
+// AUDIO SYSTEM
 // ==========================================
 
-
 let mic;
-let amplitude;
 let fft;
+let amplitude;
 
 let microphoneStarted = false;
 
 
-// Smoothed values
+// Final smoothed values used by sketch.js
+
 let volumeLevel = 0;
 let bassLevel = 0;
 let midLevel = 0;
@@ -24,21 +24,26 @@ let trebleLevel = 0;
 
 async function startMicrophone() {
 
-  const button =
-    document.getElementById(
-      "micButton"
-    );
+  const micButton =
+    document.getElementById("micButton");
+
+  const statusText =
+    document.getElementById("statusText");
+
 
   try {
 
+    // Required by browsers before audio starts
+
     await userStartAudio();
 
-    mic =
-      new p5.AudioIn();
+
+    mic = new p5.AudioIn();
+
 
     mic.start(
 
-      () => {
+      function () {
 
         // --------------------------
         // AMPLITUDE
@@ -47,13 +52,9 @@ async function startMicrophone() {
         amplitude =
           new p5.Amplitude();
 
-        amplitude.setInput(
-          mic
-        );
+        amplitude.setInput(mic);
 
-        amplitude.smooth(
-          0.1
-        );
+        amplitude.smooth(0.15);
 
 
         // --------------------------
@@ -62,52 +63,49 @@ async function startMicrophone() {
 
         fft =
           new p5.FFT(
-            0.86,
+            0.82,
             1024
           );
 
-        fft.setInput(
-          mic
+        fft.setInput(mic);
+
+
+        microphoneStarted = true;
+
+
+        micButton.innerText =
+          "MICROPHONE ACTIVE";
+
+        micButton.classList.add(
+          "active"
         );
 
 
-        microphoneStarted =
-          true;
-
-
-        if (button) {
-
-          button.innerText =
-            "MICROPHONE ACTIVE";
-
-          button.classList.add(
-            "active"
-          );
-
-          button.disabled =
-            true;
-        }
+        statusText.innerText =
+          "LISTENING TO YOUR SOUND";
 
 
         console.log(
-          "Microphone active."
+          "Audio Snowflake microphone started."
         );
 
       },
 
 
-      (error) => {
+      function (error) {
 
         console.error(
           "Microphone error:",
           error
         );
 
-        if (button) {
 
-          button.innerText =
-            "MICROPHONE ERROR";
-        }
+        micButton.innerText =
+          "TRY MICROPHONE AGAIN";
+
+
+        statusText.innerText =
+          "MICROPHONE PERMISSION REQUIRED";
 
       }
 
@@ -118,15 +116,16 @@ async function startMicrophone() {
   catch (error) {
 
     console.error(
-      "Could not start microphone:",
       error
     );
 
-    if (button) {
 
-      button.innerText =
-        "ALLOW MICROPHONE";
-    }
+    micButton.innerText =
+      "TRY MICROPHONE AGAIN";
+
+
+    statusText.innerText =
+      "PLEASE ALLOW MICROPHONE ACCESS";
 
   }
 
@@ -141,61 +140,77 @@ function analyzeAudio() {
 
   if (
     !microphoneStarted ||
-    !amplitude ||
-    !fft
+    !mic ||
+    !fft ||
+    !amplitude
   ) {
 
-    returnToSilence();
+    returnToRest();
 
     return;
-
   }
 
 
   // ========================================
-  // OVERALL VOLUME
+  // RAW MICROPHONE LEVEL
   // ========================================
 
   let rawVolume =
     amplitude.getLevel();
 
 
-  // Higher number = more sensitive
-  let boostedVolume =
-    rawVolume * 12;
+  /*
+     Sensitivity.
+
+     Increase this if you want even softer
+     sounds to trigger the snowflake.
+  */
+
+  const sensitivity = 18;
 
 
-  // Very low noise floor
+  let boosted =
+    rawVolume * sensitivity;
+
+
+  // Ignore only extremely tiny electrical noise
+
   const noiseFloor =
-    0.0007;
+    0.0004;
 
 
   if (
-    boostedVolume <
-    noiseFloor
+    boosted < noiseFloor
   ) {
 
-    boostedVolume =
-      0;
+    boosted = 0;
 
   }
 
 
+  // ========================================
+  // NORMALIZED VOLUME
+  // ========================================
+
   let targetVolume =
     map(
-      boostedVolume,
+      boosted,
       noiseFloor,
-      0.05,
+      0.08,
       0,
       1,
       true
     );
 
 
+  /*
+     Makes quiet sounds much more visible.
+  */
+
   targetVolume =
     pow(
       targetVolume,
-      0.42
+      0.38
     );
 
 
@@ -206,21 +221,21 @@ function analyzeAudio() {
   fft.analyze();
 
 
-  let bass =
+  let bassEnergy =
     fft.getEnergy(
       40,
       250
     );
 
 
-  let mids =
+  let midEnergy =
     fft.getEnergy(
       250,
       2500
     );
 
 
-  let treble =
+  let trebleEnergy =
     fft.getEnergy(
       2500,
       10000
@@ -229,52 +244,52 @@ function analyzeAudio() {
 
   let targetBass =
     normalizeFrequency(
-      bass,
+      bassEnergy,
       targetVolume
     );
 
 
   let targetMid =
     normalizeFrequency(
-      mids,
+      midEnergy,
       targetVolume
     );
 
 
   let targetTreble =
     normalizeFrequency(
-      treble,
+      trebleEnergy,
       targetVolume
     );
 
 
   // ========================================
-  // SMOOTH RESPONSE
+  // SMOOTH MOTION
   // ========================================
 
   volumeLevel =
-    smoothAudio(
+    smoothValue(
       volumeLevel,
       targetVolume
     );
 
 
   bassLevel =
-    smoothAudio(
+    smoothValue(
       bassLevel,
       targetBass
     );
 
 
   midLevel =
-    smoothAudio(
+    smoothValue(
       midLevel,
       targetMid
     );
 
 
   trebleLevel =
-    smoothAudio(
+    smoothValue(
       trebleLevel,
       targetTreble
     );
@@ -283,18 +298,18 @@ function analyzeAudio() {
 
 
 // ==========================================
-// NORMALIZE FREQUENCY
+// FREQUENCY NORMALIZATION
 // ==========================================
 
 function normalizeFrequency(
   energy,
-  overallVolume
+  volume
 ) {
 
   let value =
     map(
       energy,
-      4,
+      3,
       180,
       0,
       1,
@@ -310,10 +325,15 @@ function normalizeFrequency(
     );
 
 
+  /*
+     Prevent background frequency noise from
+     moving the snowflake when the room is quiet.
+  */
+
   value *=
     pow(
-      overallVolume,
-      0.5
+      volume,
+      0.55
     );
 
 
@@ -325,49 +345,52 @@ function normalizeFrequency(
 
 
   return value;
-
 }
 
 
 // ==========================================
-// AUDIO SMOOTHING
+// SMOOTH ATTACK / RELEASE
 // ==========================================
 
-function smoothAudio(
+function smoothValue(
   current,
   target
 ) {
 
-  // Faster attack
+  /*
+     Fast expansion when sound arrives.
+  */
+
   if (
-    target >
-    current
+    target > current
   ) {
 
     return lerp(
       current,
       target,
-      0.22
+      0.24
     );
 
   }
 
 
-  // Slower release
+  /*
+     Graceful return after sound disappears.
+  */
+
   return lerp(
     current,
     target,
-    0.065
+    0.055
   );
-
 }
 
 
 // ==========================================
-// RETURN TO RESTING SHAPE
+// SILENCE
 // ==========================================
 
-function returnToSilence() {
+function returnToRest() {
 
   volumeLevel =
     lerp(
@@ -399,27 +422,26 @@ function returnToSilence() {
       0,
       0.08
     );
-
 }
 
 
 // ==========================================
-// BUTTON SETUP
+// BUTTON
 // ==========================================
 
 document.addEventListener(
   "DOMContentLoaded",
-  () => {
+  function () {
 
-    const button =
+    const micButton =
       document.getElementById(
         "micButton"
       );
 
 
-    if (button) {
+    if (micButton) {
 
-      button.addEventListener(
+      micButton.addEventListener(
         "click",
         startMicrophone
       );
