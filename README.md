@@ -9,17 +9,7 @@ The center and main snowflake structure is static, but the branches, nodes, and 
 ## 🌐 Live Website
 
 [Open Audio Snowflake](https://snowflakeuwu.netlify.app)
-
-## ✨ Features
-
-- Microphone input
-
-- FFT audio analysis
-- Sound-reactive crystal branches
-- Pink, purple, and white color scheme
-- Jet-black universe background
-- Save snowflake as PNG
-- Mobile and desktop responsive
+
 ## 🛠 Built With
 - HTML
 - CSS
@@ -28,6 +18,7 @@ The center and main snowflake structure is static, but the branches, nodes, and 
 - p5.sound.js
 - Web Audio API
 - Netlify
+
 ## 🎵 How It Works
 ```
 Microphone
