@@ -1,10 +1,10 @@
 # ❄ Audio Snowflake
 
-### Turn Sound Into Symmetry
+## Turn Sound Into Symmetry
 
-Audio Snowflake is an interactive generative-art website that transforms live microphone input into a responsive crystalline snowflake.
+Audio Snowflake is an interactive generative-art website made with HTML, CSS, JS, p5.js, and p5.sound.js, that takes in input from a microphone and turns it into an interactive crystalline snowflake.
 
-The center and main snowflake structure remain fixed, while the branches, nodes, details, and flower-like tips bloom dynamically with sound.
+The center and main snowflake structure is static, but the branches, nodes, and bloom, as well as the flower-like tips all react to sound.
 
 ## 🌐 Live Website
 
@@ -12,16 +12,15 @@ The center and main snowflake structure remain fixed, while the branches, nodes,
 
 ## ✨ Features
 
-- Real-time microphone input
-- FFT-based sound analysis
+- Microphone input
+
+- FFT audio analysis
 - Sound-reactive crystal branches
-- Pink, purple, and white design
+- Pink, purple, and white color scheme
 - Jet-black universe background
-- Save Snowflake as PNG
-- Responsive mobile and desktop layout
-
+- Save snowflake as PNG
+- Mobile and desktop responsive
 ## 🛠 Built With
-
 - HTML
 - CSS
 - JavaScript
@@ -29,18 +28,16 @@ The center and main snowflake structure remain fixed, while the branches, nodes,
 - p5.sound.js
 - Web Audio API
 - Netlify
-
 ## 🎵 How It Works
-
-```text
+```
 Microphone
-   ↓
+↓
 Audio Analysis
-   ↓
+↓
 FFT
-   ↓
+↓
 Bass / Mids / Treble
-   ↓
+↓
 Branches and Nodes Bloom
-   ↓
+↓
 Audio Snowflake
