@@ -1,52 +1,78 @@
+// ==========================================
+// AUDIO SNOWFLAKE
+// MICROPHONE + FFT ANALYSIS
+// ==========================================
+
+
 let mic;
 let amplitude;
 let fft;
 
 let microphoneStarted = false;
 
+
+// Smoothed values
 let volumeLevel = 0;
 let bassLevel = 0;
 let midLevel = 0;
 let trebleLevel = 0;
 
 
-// =======================================
+// ==========================================
 // START MICROPHONE
-// =======================================
+// ==========================================
 
 async function startMicrophone() {
+
+  const button =
+    document.getElementById(
+      "micButton"
+    );
 
   try {
 
     await userStartAudio();
 
-    mic = new p5.AudioIn();
+    mic =
+      new p5.AudioIn();
 
     mic.start(
+
       () => {
 
-        amplitude = new p5.Amplitude();
+        // --------------------------
+        // AMPLITUDE
+        // --------------------------
 
-        amplitude.setInput(mic);
+        amplitude =
+          new p5.Amplitude();
 
-        amplitude.smooth(0.1);
-
-
-        fft = new p5.FFT(
-          0.85,
-          1024
+        amplitude.setInput(
+          mic
         );
 
-        fft.setInput(mic);
+        amplitude.smooth(
+          0.1
+        );
 
 
-        microphoneStarted = true;
+        // --------------------------
+        // FFT
+        // --------------------------
 
-
-        const button =
-          document.getElementById(
-            "micButton"
+        fft =
+          new p5.FFT(
+            0.86,
+            1024
           );
+
+        fft.setInput(
+          mic
+        );
+
+
+        microphoneStarted =
+          true;
 
 
         if (button) {
@@ -54,15 +80,21 @@ async function startMicrophone() {
           button.innerText =
             "MICROPHONE ACTIVE";
 
-          button.disabled = true;
+          button.classList.add(
+            "active"
+          );
+
+          button.disabled =
+            true;
         }
 
 
         console.log(
-          "Microphone started."
+          "Microphone active."
         );
 
       },
+
 
       (error) => {
 
@@ -70,22 +102,40 @@ async function startMicrophone() {
           "Microphone error:",
           error
         );
+
+        if (button) {
+
+          button.innerText =
+            "MICROPHONE ERROR";
+        }
+
       }
+
     );
 
-  } catch (error) {
+  }
+
+  catch (error) {
 
     console.error(
       "Could not start microphone:",
       error
     );
+
+    if (button) {
+
+      button.innerText =
+        "ALLOW MICROPHONE";
+    }
+
   }
+
 }
 
 
-// =======================================
-// ANALYZE AUDIO
-// =======================================
+// ==========================================
+// AUDIO ANALYSIS
+// ==========================================
 
 function analyzeAudio() {
 
@@ -95,55 +145,46 @@ function analyzeAudio() {
     !fft
   ) {
 
-    volumeLevel =
-      lerp(
-        volumeLevel,
-        0,
-        0.08
-      );
-
-    bassLevel =
-      lerp(
-        bassLevel,
-        0,
-        0.08
-      );
-
-    midLevel =
-      lerp(
-        midLevel,
-        0,
-        0.08
-      );
-
-    trebleLevel =
-      lerp(
-        trebleLevel,
-        0,
-        0.08
-      );
+    returnToSilence();
 
     return;
+
   }
 
 
-  // ============================
+  // ========================================
   // OVERALL VOLUME
-  // ============================
+  // ========================================
 
   let rawVolume =
     amplitude.getLevel();
 
 
-  // Increase for more sensitivity
+  // Higher number = more sensitive
   let boostedVolume =
     rawVolume * 12;
+
+
+  // Very low noise floor
+  const noiseFloor =
+    0.0007;
+
+
+  if (
+    boostedVolume <
+    noiseFloor
+  ) {
+
+    boostedVolume =
+      0;
+
+  }
 
 
   let targetVolume =
     map(
       boostedVolume,
-      0.0007,
+      noiseFloor,
       0.05,
       0,
       1,
@@ -158,9 +199,9 @@ function analyzeAudio() {
     );
 
 
-  // ============================
+  // ========================================
   // FFT
-  // ============================
+  // ========================================
 
   fft.analyze();
 
@@ -187,53 +228,29 @@ function analyzeAudio() {
 
 
   let targetBass =
-    map(
+    normalizeFrequency(
       bass,
-      4,
-      185,
-      0,
-      1,
-      true
+      targetVolume
     );
 
 
   let targetMid =
-    map(
+    normalizeFrequency(
       mids,
-      4,
-      175,
-      0,
-      1,
-      true
+      targetVolume
     );
 
 
   let targetTreble =
-    map(
+    normalizeFrequency(
       treble,
-      4,
-      165,
-      0,
-      1,
-      true
+      targetVolume
     );
 
 
-  targetBass *=
-    targetVolume;
-
-
-  targetMid *=
-    targetVolume;
-
-
-  targetTreble *=
-    targetVolume;
-
-
-  // ============================
-  // SMOOTH REACTION
-  // ============================
+  // ========================================
+  // SMOOTH RESPONSE
+  // ========================================
 
   volumeLevel =
     smoothAudio(
@@ -261,19 +278,67 @@ function analyzeAudio() {
       trebleLevel,
       targetTreble
     );
+
 }
 
 
-// =======================================
-// SMOOTHING
-// =======================================
+// ==========================================
+// NORMALIZE FREQUENCY
+// ==========================================
+
+function normalizeFrequency(
+  energy,
+  overallVolume
+) {
+
+  let value =
+    map(
+      energy,
+      4,
+      180,
+      0,
+      1,
+      true
+    );
+
+
+  value =
+    constrain(
+      value,
+      0,
+      1
+    );
+
+
+  value *=
+    pow(
+      overallVolume,
+      0.5
+    );
+
+
+  value =
+    pow(
+      value,
+      0.55
+    );
+
+
+  return value;
+
+}
+
+
+// ==========================================
+// AUDIO SMOOTHING
+// ==========================================
 
 function smoothAudio(
   current,
   target
 ) {
 
-  // Faster growth
+  // Faster attack
   if (
     target >
     current
@@ -284,21 +349,63 @@ function smoothAudio(
       target,
       0.22
     );
+
   }
 
 
-  // Slower return
+  // Slower release
   return lerp(
     current,
     target,
     0.065
   );
+
 }
 
 
-// =======================================
-// BUTTON
-// =======================================
+// ==========================================
+// RETURN TO RESTING SHAPE
+// ==========================================
+
+function returnToSilence() {
+
+  volumeLevel =
+    lerp(
+      volumeLevel,
+      0,
+      0.08
+    );
+
+
+  bassLevel =
+    lerp(
+      bassLevel,
+      0,
+      0.08
+    );
+
+
+  midLevel =
+    lerp(
+      midLevel,
+      0,
+      0.08
+    );
+
+
+  trebleLevel =
+    lerp(
+      trebleLevel,
+      0,
+      0.08
+    );
+
+}
+
+
+// ==========================================
+// BUTTON SETUP
+// ==========================================
 
 document.addEventListener(
   "DOMContentLoaded",
@@ -316,6 +423,7 @@ document.addEventListener(
         "click",
         startMicrophone
       );
+
     }
 
   }

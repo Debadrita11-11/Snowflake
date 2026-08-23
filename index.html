@@ -19,24 +19,102 @@
 
 <body>
 
-  <div class="interface">
+  <!-- ============================= -->
+  <!-- LANDING SCREEN -->
+  <!-- ============================= -->
 
-    <h1>AUDIO SNOWFLAKE</h1>
+  <div id="landing">
+
+    <div class="landing-content">
+
+      <div class="small-star">
+        ✦
+      </div>
+
+      <h1>
+        AUDIO SNOWFLAKE
+      </h1>
+
+      <p>
+        Every sound leaves a shape.
+      </p>
+
+      <span>
+        Turn your voice into a living crystal.
+      </span>
+
+      <button id="enterButton">
+        Enter Experience
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- ============================= -->
+  <!-- MAIN INTERFACE -->
+  <!-- ============================= -->
+
+  <div
+    class="interface"
+    id="visualizerInterface"
+  >
+
+    <h1>
+      AUDIO SNOWFLAKE
+    </h1>
 
     <p>
       Turn sound into symmetry
     </p>
 
-    <button id="micButton">
-      Start Microphone
-    </button>
+    <div class="button-row">
+
+      <button id="micButton">
+        Start Microphone
+      </button>
+
+      <button id="saveButton">
+        Save Snowflake
+      </button>
+
+    </div>
 
     <div class="meter">
       <div id="meterFill"></div>
     </div>
 
+    <div class="instructions">
+
+      <span>
+        Speak
+      </span>
+
+      <span>
+        •
+      </span>
+
+      <span>
+        Listen
+      </span>
+
+      <span>
+        •
+      </span>
+
+      <span>
+        Watch it bloom
+      </span>
+
+    </div>
+
   </div>
 
+
+  <!-- ============================= -->
+  <!-- LIBRARIES -->
+  <!-- ============================= -->
 
   <script
     src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.1/p5.min.js">
@@ -46,9 +124,48 @@
     src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.1/addons/p5.sound.min.js">
   </script>
 
+
+  <!-- ============================= -->
+  <!-- PROJECT FILES -->
+  <!-- ============================= -->
+
   <script src="audio.js"></script>
 
   <script src="sketch.js"></script>
+
+
+  <!-- ============================= -->
+  <!-- LANDING INTERACTION -->
+  <!-- ============================= -->
+
+  <script>
+
+    const landing =
+      document.getElementById(
+        "landing"
+      );
+
+    const enterButton =
+      document.getElementById(
+        "enterButton"
+      );
+
+    if (enterButton) {
+
+      enterButton.addEventListener(
+        "click",
+        () => {
+
+          landing.classList.add(
+            "hidden"
+          );
+
+        }
+      );
+
+    }
+
+  </script>
 
 </body>
 

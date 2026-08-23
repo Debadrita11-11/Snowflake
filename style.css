@@ -1,3 +1,7 @@
+/* ==========================================
+   GLOBAL
+   ========================================== */
+
 * {
   margin: 0;
   padding: 0;
@@ -9,6 +13,7 @@ html,
 body {
   width: 100%;
   height: 100%;
+
   overflow: hidden;
 }
 
@@ -16,12 +21,18 @@ body {
 body {
   background: #000000;
 
+  color: white;
+
   font-family:
     Arial,
     Helvetica,
     sans-serif;
 }
 
+
+/* ==========================================
+   CANVAS
+   ========================================== */
 
 canvas {
   position: fixed;
@@ -33,6 +44,10 @@ canvas {
   z-index: 1;
 }
 
+
+/* ==========================================
+   MAIN INTERFACE
+   ========================================== */
 
 .interface {
   position: fixed;
@@ -65,6 +80,7 @@ canvas {
   text-transform: uppercase;
 
   text-shadow:
+
     0 0 8px
     rgba(
       255,
@@ -75,7 +91,7 @@ canvas {
 
     0 0 20px
     rgba(
-      200,
+      205,
       100,
       255,
       0.35
@@ -84,9 +100,9 @@ canvas {
     0 0 35px
     rgba(
       255,
-      85,
+      80,
       210,
-      0.15
+      0.14
     );
 }
 
@@ -110,11 +126,32 @@ canvas {
 }
 
 
-#micButton {
-  pointer-events: auto;
+/* ==========================================
+   BUTTON ROW
+   ========================================== */
+
+.button-row {
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  gap: 12px;
 
   margin-top: 17px;
 
+  pointer-events: auto;
+}
+
+
+/* ==========================================
+   BUTTONS
+   ========================================== */
+
+#micButton,
+#saveButton,
+#enterButton {
   padding:
     10px
     23px;
@@ -131,6 +168,8 @@ canvas {
   border-radius:
     50px;
 
+  outline: none;
+
   background:
     rgba(
       20,
@@ -145,6 +184,9 @@ canvas {
   font-size:
     9px;
 
+  font-weight:
+    500;
+
   letter-spacing:
     2px;
 
@@ -155,17 +197,26 @@ canvas {
     pointer;
 
   transition:
+    background
+    0.25s ease,
+
+    border-color
+    0.25s ease,
+
+    box-shadow
     0.25s ease;
 }
 
 
-#micButton:hover {
+#micButton:hover,
+#saveButton:hover,
+#enterButton:hover {
   border-color:
     rgba(
       255,
       140,
       225,
-      0.75
+      0.8
     );
 
   background:
@@ -173,6 +224,46 @@ canvas {
       55,
       8,
       65,
+      0.85
+    );
+
+  box-shadow:
+
+    0 0 15px
+    rgba(
+      210,
+      90,
+      255,
+      0.28
+    ),
+
+    0 0 28px
+    rgba(
+      255,
+      80,
+      210,
+      0.1
+    );
+}
+
+
+#micButton.active {
+  border-color:
+    rgba(
+      235,
+      165,
+      255,
+      0.65
+    );
+
+  color:
+    #ffffff;
+
+  background:
+    rgba(
+      50,
+      5,
+      60,
       0.8
     );
 
@@ -180,39 +271,37 @@ canvas {
     0 0 16px
     rgba(
       210,
-      90,
+      95,
       255,
-      0.25
+      0.2
     );
 }
 
 
 #micButton:disabled {
-  cursor:
-    default;
+  cursor: default;
 
-  opacity:
-    0.75;
+  opacity: 0.78;
 }
 
 
-.meter {
-  width:
-    190px;
+/* ==========================================
+   AUDIO METER
+   ========================================== */
 
-  height:
-    2px;
+.meter {
+  width: 200px;
+
+  height: 2px;
 
   margin:
-    13px
+    14px
     auto
     0;
 
-  overflow:
-    hidden;
+  overflow: hidden;
 
-  border-radius:
-    20px;
+  border-radius: 20px;
 
   background:
     rgba(
@@ -225,75 +314,304 @@ canvas {
 
 
 #meterFill {
-  width:
-    0%;
+  width: 0%;
 
-  height:
-    100%;
+  height: 100%;
 
-  border-radius:
-    20px;
+  border-radius: 20px;
 
   background:
     linear-gradient(
       90deg,
       #9d4edd,
-      #d56cff,
+      #c77dff,
       #ff6fc8,
       #ffffff
     );
 
   box-shadow:
-    0 0 8px
+    0 0 9px
     rgba(
       225,
-      105,
+      100,
       255,
-      0.75
+      0.8
     );
 }
 
+
+/* ==========================================
+   INSTRUCTIONS
+   ========================================== */
+
+.instructions {
+  margin-top: 10px;
+
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  gap: 8px;
+
+  color:
+    rgba(
+      245,
+      215,
+      255,
+      0.36
+    );
+
+  font-size: 8px;
+
+  letter-spacing: 1.5px;
+
+  text-transform: uppercase;
+}
+
+
+/* ==========================================
+   LANDING
+   ========================================== */
+
+#landing {
+  position: fixed;
+
+  inset: 0;
+
+  z-index: 100;
+
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  background:
+    #000000;
+
+  transition:
+    opacity
+    0.8s ease,
+
+    visibility
+    0.8s ease;
+}
+
+
+#landing.hidden {
+  opacity: 0;
+
+  visibility: hidden;
+
+  pointer-events: none;
+}
+
+
+.landing-content {
+  text-align: center;
+
+  color: white;
+
+  padding: 30px;
+
+  max-width: 800px;
+}
+
+
+.small-star {
+  margin-bottom: 24px;
+
+  color:
+    #efc8ff;
+
+  font-size:
+    24px;
+
+  text-shadow:
+
+    0 0 12px
+    rgba(
+      255,
+      255,
+      255,
+      0.35
+    ),
+
+    0 0 28px
+    rgba(
+      210,
+      100,
+      255,
+      0.65
+    );
+}
+
+
+.landing-content h1 {
+  color: white;
+
+  font-size: 38px;
+
+  font-weight: 300;
+
+  letter-spacing: 12px;
+
+  text-transform: uppercase;
+
+  text-shadow:
+
+    0 0 12px
+    rgba(
+      255,
+      255,
+      255,
+      0.18
+    ),
+
+    0 0 25px
+    rgba(
+      215,
+      110,
+      255,
+      0.35
+    );
+}
+
+
+.landing-content p {
+  margin-top: 18px;
+
+  color:
+    #f0c8ff;
+
+  font-size: 14px;
+
+  letter-spacing: 4px;
+}
+
+
+.landing-content span {
+  display: block;
+
+  margin-top: 12px;
+
+  color:
+    rgba(
+      255,
+      255,
+      255,
+      0.42
+    );
+
+  font-size: 12px;
+
+  letter-spacing: 1px;
+}
+
+
+#enterButton {
+  margin-top: 32px;
+}
+
+
+/* ==========================================
+   MOBILE
+   ========================================== */
 
 @media (
   max-width: 600px
 ) {
 
   .interface {
-    top:
-      18px;
+    top: 18px;
   }
 
 
   .interface h1 {
-    font-size:
-      18px;
+    font-size: 18px;
 
-    letter-spacing:
-      5px;
+    letter-spacing: 5px;
   }
 
 
   .interface p {
-    font-size:
-      8px;
+    font-size: 8px;
 
-    letter-spacing:
-      2.5px;
+    letter-spacing: 2.5px;
   }
 
 
-  #micButton {
-    margin-top:
-      13px;
+  .button-row {
+    flex-direction: column;
 
+    gap: 8px;
+
+    margin-top: 13px;
+  }
+
+
+  #micButton,
+  #saveButton {
     padding:
       9px
       18px;
+
+    font-size: 8px;
   }
 
 
   .meter {
-    width:
-      160px;
+    width: 165px;
+
+    margin-top: 11px;
   }
+
+
+  .instructions {
+    font-size: 7px;
+
+    gap: 6px;
+  }
+
+
+  .landing-content {
+    padding: 22px;
+  }
+
+
+  .landing-content h1 {
+    font-size: 24px;
+
+    letter-spacing: 7px;
+  }
+
+
+  .landing-content p {
+    margin-top: 15px;
+
+    font-size: 11px;
+
+    letter-spacing: 3px;
+  }
+
+
+  .landing-content span {
+    font-size: 10px;
+
+    line-height: 1.6;
+  }
+
+
+  #enterButton {
+    margin-top: 27px;
+
+    padding:
+      11px
+      22px;
+
+    font-size: 9px;
+  }
+
 }
